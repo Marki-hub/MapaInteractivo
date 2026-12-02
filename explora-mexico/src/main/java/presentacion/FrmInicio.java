@@ -1,22 +1,57 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package presentacion;
 
+
 /**
- *
- * @author thepe
+ * Pantalla de inicio de sesión (diseño "Inicio" de Figma).
+ * <p>
+ * El diseño (posición de botones, campos y etiquetas) se edita con el
+ * diseñador visual de NetBeans (pestaña Design de FrmInicio.form). Los bordes
+ * de los campos y la fuente del título se aplican en {@link #aplicarEstilos()}.
+ * </p>
  */
 public class FrmInicio extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmInicio.class.getName());
 
     /**
-     * Creates new form FrmInicio
+     * Crea la pantalla y deja los campos vacíos.
      */
     public FrmInicio() {
         initComponents();
+        aplicarEstilos();
+        setLocationRelativeTo(null);
+        getRootPane().setDefaultButton(btnExplorar);
+    }
+
+    /**
+     * Aplica lo que el diseñador no puede poner: borde gris de los campos,
+     * fuente manuscrita del título y cursor de mano en los botones.
+     */
+    private void aplicarEstilos() {
+        Estilos.estilizarCampo(txtUsuario);
+        Estilos.estilizarCampo(txtContrasena);
+        lblTitulo.setFont(Estilos.fuenteManuscrita(52));
+        lblMensaje.setText(" ");
+        for (javax.swing.JButton boton : new javax.swing.JButton[]{btnExplorar, btnInvitado, btnRegistrar}) {
+            boton.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        }
+    }
+
+    /**
+     * Revisa los datos y, si son correctos, abre el mapa.
+     */
+    private void iniciarSesion() {
+        String usuario = txtUsuario.getText().trim();
+        String contrasena = new String(txtContrasena.getPassword());
+
+        if (usuario.isEmpty() || contrasena.isEmpty()) {
+            lblMensaje.setText("Escribe tu usuario y contraseña.");
+            return;
+        }
+        if (ControladorMediator.getInstancia().iniciarSesion(usuario, contrasena)) {
+            ControladorMediator.getInstancia().mostrarVentana(new FrmMapa());
+        } else {
+            lblMensaje.setText("Usuario o contraseña incorrectos.");
+            txtContrasena.setText("");
+        }
     }
 
     /**
@@ -28,136 +63,133 @@ public class FrmInicio extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlFondo = new javax.swing.JPanel();
+        lblTitulo = new javax.swing.JLabel();
+        lblSubtitulo1 = new javax.swing.JLabel();
+        lblSubtitulo2 = new javax.swing.JLabel();
         txtUsuario = new javax.swing.JTextField();
+        lblUsuario = new javax.swing.JLabel();
         txtContrasena = new javax.swing.JPasswordField();
+        lblContrasena = new javax.swing.JLabel();
+        lblMensaje = new javax.swing.JLabel();
         btnExplorar = new javax.swing.JButton();
         btnInvitado = new javax.swing.JButton();
         btnRegistrar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setResizable(false);
+        setTitle("Conociendo México");
+        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        txtUsuario.setText("jTextField1");
+        pnlFondo.setBackground(new java.awt.Color(155, 203, 162));
+        pnlFondo.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        txtContrasena.setText("jPasswordField1");
+        lblTitulo.setFont(new java.awt.Font("Segoe Script", 0, 52)); // NOI18N
+        lblTitulo.setForeground(new java.awt.Color(255, 255, 255));
+        lblTitulo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTitulo.setText("¡Bienvenido!");
+        pnlFondo.add(lblTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 50, 960, 70));
 
+        lblSubtitulo1.setFont(new java.awt.Font("Serif", 1, 18)); // NOI18N
+        lblSubtitulo1.setForeground(new java.awt.Color(255, 255, 255));
+        lblSubtitulo1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblSubtitulo1.setText("En este viaje, aprenderás de la gran biodiversidad que");
+        pnlFondo.add(lblSubtitulo1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 135, 960, 26));
+
+        lblSubtitulo2.setFont(new java.awt.Font("Serif", 1, 18)); // NOI18N
+        lblSubtitulo2.setForeground(new java.awt.Color(255, 255, 255));
+        lblSubtitulo2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblSubtitulo2.setText("hay en el país de México");
+        pnlFondo.add(lblSubtitulo2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 162, 960, 26));
+
+        pnlFondo.add(txtUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 215, 180, 36));
+
+        lblUsuario.setFont(new java.awt.Font("Serif", 0, 15)); // NOI18N
+        lblUsuario.setForeground(new java.awt.Color(255, 255, 255));
+        lblUsuario.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblUsuario.setText("Usuario");
+        pnlFondo.add(lblUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 253, 180, 22));
+
+        pnlFondo.add(txtContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 285, 180, 36));
+
+        lblContrasena.setFont(new java.awt.Font("Serif", 0, 15)); // NOI18N
+        lblContrasena.setForeground(new java.awt.Color(255, 255, 255));
+        lblContrasena.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblContrasena.setText("Contraseña");
+        pnlFondo.add(lblContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 323, 180, 22));
+
+        lblMensaje.setFont(new java.awt.Font("SansSerif", 1, 13)); // NOI18N
+        lblMensaje.setForeground(new java.awt.Color(176, 42, 42));
+        lblMensaje.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblMensaje.setText(" ");
+        pnlFondo.add(lblMensaje, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 350, 460, 20));
+
+        btnExplorar.setBackground(new java.awt.Color(255, 158, 66));
+        btnExplorar.setFont(new java.awt.Font("Serif", 1, 15)); // NOI18N
+        btnExplorar.setForeground(new java.awt.Color(255, 255, 255));
+        btnExplorar.setBorderPainted(false);
+        btnExplorar.setFocusPainted(false);
+        btnExplorar.setOpaque(true);
         btnExplorar.setText("Explorar");
         btnExplorar.addActionListener(this::btnExplorarActionPerformed);
+        pnlFondo.add(btnExplorar, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 378, 180, 34));
 
-        btnInvitado.setText("ingresar como invitado");
+        btnInvitado.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        btnInvitado.setForeground(new java.awt.Color(255, 255, 255));
+        btnInvitado.setBorderPainted(false);
+        btnInvitado.setContentAreaFilled(false);
+        btnInvitado.setFocusPainted(false);
+        btnInvitado.setText("Ingresar como invitado");
         btnInvitado.addActionListener(this::btnInvitadoActionPerformed);
+        pnlFondo.add(btnInvitado, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 428, 280, 28));
 
+        btnRegistrar.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        btnRegistrar.setForeground(new java.awt.Color(255, 255, 255));
+        btnRegistrar.setBorderPainted(false);
+        btnRegistrar.setContentAreaFilled(false);
+        btnRegistrar.setFocusPainted(false);
         btnRegistrar.setText("Crear cuenta");
         btnRegistrar.addActionListener(this::btnRegistrarActionPerformed);
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(162, 162, 162)
-                        .addComponent(txtUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(87, 87, 87)
-                        .addComponent(btnExplorar)
-                        .addGap(42, 42, 42)
-                        .addComponent(btnInvitado)))
-                .addContainerGap(45, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(txtContrasena, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(137, 137, 137))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(btnRegistrar)
-                        .addGap(81, 81, 81))))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(69, 69, 69)
-                .addComponent(txtUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(txtContrasena, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(28, 28, 28)
-                .addComponent(btnRegistrar)
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnExplorar)
-                    .addComponent(btnInvitado))
-                .addContainerGap(77, Short.MAX_VALUE))
-        );
+        pnlFondo.add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 458, 280, 28));
+        getContentPane().add(pnlFondo, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 960, 590));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnExplorarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExplorarActionPerformed
-        String usuario = txtUsuario.getText().trim();
-        String pass = new String(txtContrasena.getPassword());
-
-        if (ControladorMediator.getInstancia().iniciarSesion(usuario, pass)) {
-            ControladorMediator.getInstancia().mostrarVentana(new FrmMapa());
-        } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.", "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-        }
+        iniciarSesion();
     }//GEN-LAST:event_btnExplorarActionPerformed
 
     private void btnInvitadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInvitadoActionPerformed
-        int resp = javax.swing.JOptionPane.showConfirmDialog(this, "¿Deseas continuar como invitado?", "Invitado", javax.swing.JOptionPane.YES_NO_OPTION);
-        if (resp == javax.swing.JOptionPane.YES_OPTION) {
-            ControladorMediator.getInstancia().iniciarComoInvitado();
-            ControladorMediator.getInstancia().mostrarVentana(new FrmMapa());
-        }
+        ControladorMediator.getInstancia().iniciarComoInvitado();
+        ControladorMediator.getInstancia().mostrarVentana(new FrmMapa());
     }//GEN-LAST:event_btnInvitadoActionPerformed
 
     private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
-        javax.swing.JTextField campoUser = new javax.swing.JTextField();
-        javax.swing.JTextField campoCorreo = new javax.swing.JTextField();
-        javax.swing.JPasswordField campoPass = new javax.swing.JPasswordField();
-
-        Object[] form = {"Usuario:", campoUser, "Correo:", campoCorreo, "Contraseña:", campoPass};
-
-        if (javax.swing.JOptionPane.showConfirmDialog(this, form, "Crear cuenta", javax.swing.JOptionPane.OK_CANCEL_OPTION) == javax.swing.JOptionPane.OK_OPTION) {
-            boolean ok = ControladorMediator.getInstancia().registrarEstudiante(
-                    campoUser.getText().trim(),
-                    campoCorreo.getText().trim(),
-                    new String(campoPass.getPassword())
-            );
-            javax.swing.JOptionPane.showMessageDialog(this, ok ? "¡Cuenta creada!" : "Error al registrar (verifica los datos).");
-        }        
+        ControladorMediator.getInstancia().mostrarVentana(new FrmRegistro());
     }//GEN-LAST:event_btnRegistrarActionPerformed
 
     /**
-     * @param args the command line arguments
+     * Punto de entrada de la aplicación.
+     *
+     * @param args no se usa
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FrmInicio().setVisible(true));
+    public static void main(String[] args) {
+        java.awt.EventQueue.invokeLater(()
+                -> ControladorMediator.getInstancia().mostrarVentana(new FrmInicio()));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnExplorar;
     private javax.swing.JButton btnInvitado;
     private javax.swing.JButton btnRegistrar;
+    private javax.swing.JLabel lblContrasena;
+    private javax.swing.JLabel lblMensaje;
+    private javax.swing.JLabel lblSubtitulo1;
+    private javax.swing.JLabel lblSubtitulo2;
+    private javax.swing.JLabel lblTitulo;
+    private javax.swing.JLabel lblUsuario;
+    private javax.swing.JPanel pnlFondo;
     private javax.swing.JPasswordField txtContrasena;
     private javax.swing.JTextField txtUsuario;
     // End of variables declaration//GEN-END:variables
