@@ -42,9 +42,29 @@ class QuizBO {
         }
     }
 
+    void eliminarQuiz(String nombreEstado, String idQuiz) {
+        Estado estado = estadoDAO.buscarPorNombre(nombreEstado);
+        if (estado != null && idQuiz != null && estado.getQuizzes() != null) {
+            boolean eliminado = estado.getQuizzes().removeIf(q -> q.getIdQuiz() != null
+                    && idQuiz.equals(q.getIdQuiz().toHexString()));
+            if (eliminado) {
+                estadoDAO.actualizar(estado);
+            }
+        }
+    }
+
     List<QuizDTO> listarPorEstado(String nombreEstado) {
         Estado estado = estadoDAO.buscarPorNombre(nombreEstado);
         List<QuizDTO> lista = new ArrayList<>();
+        if (estado != null && !estado.isQuizzesBaseCargados()) {
+            // Primera vez: si la región no tiene quizzes se cargan los básicos (QuizzesBase).
+            // Se deja la marca para que no reaparezcan si el administrador los elimina.
+            if (estado.getQuizzes() == null || estado.getQuizzes().isEmpty()) {
+                estado.setQuizzes(QuizzesBase.paraRegion(estado.getNombreEstado()));
+            }
+            estado.setQuizzesBaseCargados(true);
+            estadoDAO.actualizar(estado);
+        }
         if (estado != null && estado.getQuizzes() != null) {
             for (Quiz q : estado.getQuizzes()) {
                 QuizDTO dto = new QuizDTO();

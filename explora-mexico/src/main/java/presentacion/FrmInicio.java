@@ -30,15 +30,19 @@ public class FrmInicio extends javax.swing.JFrame {
         Estilos.estilizarCampo(txtContrasena);
         lblTitulo.setFont(Estilos.fuenteManuscrita(52));
         lblMensaje.setText(" ");
-        for (javax.swing.JButton boton : new javax.swing.JButton[]{btnExplorar, btnInvitado, btnRegistrar}) {
+        for (javax.swing.JButton boton : new javax.swing.JButton[]{btnExplorar, btnInvitado, btnRegistrar, btnAdministrador}) {
             boton.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         }
     }
 
     /**
      * Revisa los datos y, si son correctos, abre el mapa.
+     *
+     * @param administrador true si entra con el botón "Iniciar como
+     * administrador" (solo acepta cuentas con rol ADMIN); false si entra como
+     * estudiante
      */
-    private void iniciarSesion() {
+    private void iniciarSesion(boolean administrador) {
         String usuario = txtUsuario.getText().trim();
         String contrasena = new String(txtContrasena.getPassword());
 
@@ -46,10 +50,16 @@ public class FrmInicio extends javax.swing.JFrame {
             lblMensaje.setText("Escribe tu usuario y contraseña.");
             return;
         }
-        if (ControladorMediator.getInstancia().iniciarSesion(usuario, contrasena)) {
-            ControladorMediator.getInstancia().mostrarVentana(new FrmMapa());
+        ControladorMediator mediator = ControladorMediator.getInstancia();
+        boolean correcto = administrador
+                ? mediator.iniciarSesionAdministrador(usuario, contrasena)
+                : mediator.iniciarSesion(usuario, contrasena);
+        if (correcto) {
+            mediator.mostrarVentana(new FrmMapa());
         } else {
-            lblMensaje.setText("Usuario o contraseña incorrectos.");
+            lblMensaje.setText(administrador
+                    ? "Usuario o contraseña de administrador incorrectos."
+                    : "Usuario o contraseña incorrectos.");
             txtContrasena.setText("");
         }
     }
@@ -75,10 +85,11 @@ public class FrmInicio extends javax.swing.JFrame {
         btnExplorar = new javax.swing.JButton();
         btnInvitado = new javax.swing.JButton();
         btnRegistrar = new javax.swing.JButton();
+        btnAdministrador = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setResizable(false);
         setTitle("Conociendo México");
+        setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         pnlFondo.setBackground(new java.awt.Color(155, 203, 162));
@@ -101,7 +112,6 @@ public class FrmInicio extends javax.swing.JFrame {
         lblSubtitulo2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblSubtitulo2.setText("hay en el país de México");
         pnlFondo.add(lblSubtitulo2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 162, 960, 26));
-
         pnlFondo.add(txtUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 215, 180, 36));
 
         lblUsuario.setFont(new java.awt.Font("Serif", 0, 15)); // NOI18N
@@ -109,7 +119,6 @@ public class FrmInicio extends javax.swing.JFrame {
         lblUsuario.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblUsuario.setText("Usuario");
         pnlFondo.add(lblUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 253, 180, 22));
-
         pnlFondo.add(txtContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 285, 180, 36));
 
         lblContrasena.setFont(new java.awt.Font("Serif", 0, 15)); // NOI18N
@@ -127,10 +136,10 @@ public class FrmInicio extends javax.swing.JFrame {
         btnExplorar.setBackground(new java.awt.Color(255, 158, 66));
         btnExplorar.setFont(new java.awt.Font("Serif", 1, 15)); // NOI18N
         btnExplorar.setForeground(new java.awt.Color(255, 255, 255));
+        btnExplorar.setText("Explorar");
         btnExplorar.setBorderPainted(false);
         btnExplorar.setFocusPainted(false);
         btnExplorar.setOpaque(true);
-        btnExplorar.setText("Explorar");
         btnExplorar.addActionListener(this::btnExplorarActionPerformed);
         pnlFondo.add(btnExplorar, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 378, 180, 34));
 
@@ -151,13 +160,23 @@ public class FrmInicio extends javax.swing.JFrame {
         btnRegistrar.setText("Crear cuenta");
         btnRegistrar.addActionListener(this::btnRegistrarActionPerformed);
         pnlFondo.add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 458, 280, 28));
+
+        btnAdministrador.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        btnAdministrador.setForeground(new java.awt.Color(255, 255, 255));
+        btnAdministrador.setBorderPainted(false);
+        btnAdministrador.setContentAreaFilled(false);
+        btnAdministrador.setFocusPainted(false);
+        btnAdministrador.setText("Iniciar como administrador");
+        btnAdministrador.addActionListener(this::btnAdministradorActionPerformed);
+        pnlFondo.add(btnAdministrador, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 488, 280, 28));
+
         getContentPane().add(pnlFondo, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 960, 590));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnExplorarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExplorarActionPerformed
-        iniciarSesion();
+        iniciarSesion(false);
     }//GEN-LAST:event_btnExplorarActionPerformed
 
     private void btnInvitadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInvitadoActionPerformed
@@ -168,6 +187,10 @@ public class FrmInicio extends javax.swing.JFrame {
     private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
         ControladorMediator.getInstancia().mostrarVentana(new FrmRegistro());
     }//GEN-LAST:event_btnRegistrarActionPerformed
+
+    private void btnAdministradorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdministradorActionPerformed
+        iniciarSesion(true);
+    }//GEN-LAST:event_btnAdministradorActionPerformed
 
     /**
      * Punto de entrada de la aplicación.
@@ -180,6 +203,7 @@ public class FrmInicio extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAdministrador;
     private javax.swing.JButton btnExplorar;
     private javax.swing.JButton btnInvitado;
     private javax.swing.JButton btnRegistrar;

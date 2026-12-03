@@ -8,7 +8,7 @@ import dto.EstadoDTO;
 import dto.QuizDTO;
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -30,9 +30,15 @@ public class FrmQuiz extends JFrame {
     private JPanel pnlOpciones;
     private JButton btnSiguiente;
 
-    public FrmQuiz() {
+    /**
+     * Crea la pantalla del quiz que se va a contestar.
+     *
+     * @param quiz quiz elegido en FrmEstadoDetalle (de la región actual)
+     */
+    public FrmQuiz(QuizDTO quiz) {
         this.mediator = ControladorMediator.getInstancia();
         this.regionActual = mediator.getEstadoActual();
+        this.quizActual = quiz;
         configurarVentana();
         inicializarComponentes();
         cargarQuizDeRegion();
@@ -128,15 +134,6 @@ public class FrmQuiz extends JFrame {
     }
 
     private void cargarQuizDeRegion() {
-        String nombreRegion = regionActual != null ? regionActual.getNombreEstado() : "Región Norte";
-        List<QuizDTO> quizzes = mediator.obtenerQuizzesPorEstado(nombreRegion);
-
-        if (quizzes != null && !quizzes.isEmpty()) {
-            this.quizActual = quizzes.get(0);
-        } else {
-            this.quizActual = crearQuizPorDefecto(nombreRegion);
-        }
-
         lblTituloQuiz.setText("QUIZ: " + quizActual.getTituloQuiz().toUpperCase());
         mostrarPreguntaActual();
     }
@@ -156,9 +153,12 @@ public class FrmQuiz extends JFrame {
         pnlOpciones.removeAll();
         grupoOpciones = new ButtonGroup();
 
-        List<String> opciones = (actual.getRespuestaCorrecta() != null && actual.getRespuestaCorrecta().getOpciones() != null)
-                ? actual.getRespuestaCorrecta().getOpciones()
-                : List.of();
+        List<String> opciones = new ArrayList<>();
+        if (actual.getRespuestaCorrecta() != null && actual.getRespuestaCorrecta().getOpciones() != null) {
+            opciones.addAll(actual.getRespuestaCorrecta().getOpciones());
+        }
+        // La correcta se guarda siempre primero: se revuelven para que no sea la primera opción
+        Collections.shuffle(opciones);
 
         for (String opcionTexto : opciones) {
             JRadioButton rb = new JRadioButton(opcionTexto);
@@ -202,35 +202,5 @@ public class FrmQuiz extends JFrame {
             JOptionPane.showMessageDialog(this, mensaje, "Resultado del Quiz", JOptionPane.INFORMATION_MESSAGE);
             mediator.mostrarVentana(new FrmEstadoDetalle());
         }
-    }
-
-    private QuizDTO crearQuizPorDefecto(String nombreRegion) {
-        QuizDTO demo = new QuizDTO();
-        demo.setTituloQuiz("Biodiversidad de " + nombreRegion);
-
-        Pregunta p1 = new Pregunta();
-        p1.setEnunciado("¿Cuál es el principal objetivo de las Áreas Naturales Protegidas en México?");
-        Respuesta r1 = new Respuesta();
-        r1.setEnunciado("Conservar la biodiversidad y los ecosistemas representativos");
-        r1.setOpciones(Arrays.asList(
-                "Conservar la biodiversidad y los ecosistemas representativos",
-                "Fomentar la extracción minera intensiva",
-                "Construir zonas industriales urbanas"
-        ));
-        p1.setRespuestaCorrecta(r1);
-
-        Pregunta p2 = new Pregunta();
-        p2.setEnunciado("¿Qué institución mexicana coordina el conocimiento sobre la biodiversidad del país?");
-        Respuesta r2 = new Respuesta();
-        r2.setEnunciado("CONABIO");
-        r2.setOpciones(Arrays.asList(
-                "BANXICO",
-                "CONABIO",
-                "INEGI"
-        ));
-        p2.setRespuestaCorrecta(r2);
-
-        demo.setPreguntas(Arrays.asList(p1, p2));
-        return demo;
     }
 }

@@ -11,5 +11,7 @@ import java.util.List;
 public interface IFachadaQuizzes {
     void registrarQuizEnEstado(String nombreEstado, QuizDTO quizDTO);
     List<QuizDTO> obtenerQuizzesPorEstado(String nombreEstado);
+
+    void eliminarQuiz(String nombreEstado, String idQuiz);
     double evaluarYGuardarPuntaje(QuizDTO quizRespondido, UsuarioDTO estudianteDTO);
 }

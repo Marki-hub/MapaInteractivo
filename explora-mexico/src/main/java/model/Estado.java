@@ -18,6 +18,8 @@ public class Estado {
     private List<Fauna> fauna = new ArrayList<>();
     private List<ONG> ongs = new ArrayList<>();
     private List<Experiencia> experiencias = new ArrayList<>();
+    /** true cuando ya se cargaron los quizzes básicos (así no reaparecen si el administrador los elimina). */
+    private boolean quizzesBaseCargados;
 
     public Estado() {
     }
@@ -96,6 +98,14 @@ public class Estado {
 
     public void setOngs(List<ONG> ongs) {
         this.ongs = ongs;
+    }
+
+    public boolean isQuizzesBaseCargados() {
+        return quizzesBaseCargados;
+    }
+
+    public void setQuizzesBaseCargados(boolean quizzesBaseCargados) {
+        this.quizzesBaseCargados = quizzesBaseCargados;
     }
 
     public List<Experiencia> getExperiencias() {

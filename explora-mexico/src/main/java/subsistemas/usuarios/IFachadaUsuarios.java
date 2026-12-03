@@ -7,6 +7,10 @@ package subsistemas.usuarios;
 import dto.UsuarioDTO;
 
 public interface IFachadaUsuarios {
+    /** Inicio de sesión de estudiantes (rechaza cuentas de administrador). */
     UsuarioDTO iniciarSesion(String nombreUsuario, String contrasena);
+
+    /** Inicio de sesión exclusivo para administradores (rechaza cuentas que no lo sean). */
+    UsuarioDTO iniciarSesionAdministrador(String nombreUsuario, String contrasena);
     boolean registrarEstudiante(UsuarioDTO nuevoUsuario);
 }

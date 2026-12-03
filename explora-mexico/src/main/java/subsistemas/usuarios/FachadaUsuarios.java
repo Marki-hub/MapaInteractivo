@@ -20,6 +20,11 @@ public class FachadaUsuarios implements IFachadaUsuarios {
     }
 
     @Override
+    public UsuarioDTO iniciarSesionAdministrador(String nombreUsuario, String contrasena) {
+        return usuarioBO.validarLoginAdministrador(nombreUsuario, contrasena);
+    }
+
+    @Override
     public boolean registrarEstudiante(UsuarioDTO nuevoUsuario) {
         return usuarioBO.registrarEstudiante(nuevoUsuario);
     }
