@@ -63,6 +63,21 @@ public class ControladorMediator {
         return false;
     }
 
+    /**
+     * Inicio de sesión exclusivo de administrador (botón "Iniciar como
+     * administrador" de FrmInicio).
+     *
+     * @return true si las credenciales son de un usuario con rol ADMIN
+     */
+    public boolean iniciarSesionAdministrador(String nombreUsuario, String contrasena) {
+        UsuarioDTO usuario = fachadaUsuarios.iniciarSesionAdministrador(nombreUsuario, contrasena);
+        if (usuario != null) {
+            this.usuarioActual = usuario;
+            return true;
+        }
+        return false;
+    }
+
     public void iniciarComoInvitado() {
         UsuarioDTO invitado = new UsuarioDTO();
         invitado.setNombreUsuario("Invitado");
@@ -84,6 +99,16 @@ public class ControladorMediator {
         return usuarioActual != null && "ADMIN".equalsIgnoreCase(usuarioActual.getRolUsuario());
     }
 
+    /**
+     * Candado de permisos: las operaciones de edición (experiencias, ONGs y
+     * quizzes) solo las puede hacer el administrador.
+     */
+    private void exigirAdministrador() {
+        if (!esAdministrador()) {
+            throw new SecurityException("Solo el administrador puede realizar esta acción.");
+        }
+    }
+
     // --- FLUJO DE ESTADOS, EXPERIENCIAS, ONGs Y CONABIO ---
 
     public EstadoDTO seleccionarEstado(String nombreEstado) {
@@ -96,6 +121,7 @@ public class ControladorMediator {
     }
 
     public void agregarExperiencia(String nombreEstado, ExperienciaDTO expDTO) {
+        exigirAdministrador();
         fachadaEstados.agregarExperiencia(nombreEstado, expDTO);
         if (estadoActual != null && estadoActual.getNombreEstado().equalsIgnoreCase(nombreEstado)) {
             this.estadoActual = fachadaEstados.obtenerEstadoPorNombre(nombreEstado);
@@ -103,6 +129,7 @@ public class ControladorMediator {
     }
 
     public void eliminarExperiencia(String nombreEstado, int indice) {
+        exigirAdministrador();
         fachadaEstados.eliminarExperiencia(nombreEstado, indice);
         if (estadoActual != null && estadoActual.getNombreEstado().equalsIgnoreCase(nombreEstado)) {
             this.estadoActual = fachadaEstados.obtenerEstadoPorNombre(nombreEstado);
@@ -110,6 +137,7 @@ public class ControladorMediator {
     }
 
     public void agregarONG(String nombreEstado, ONGDTO ongDTO) {
+        exigirAdministrador();
         fachadaEstados.agregarONG(nombreEstado, ongDTO);
         if (estadoActual != null && estadoActual.getNombreEstado().equalsIgnoreCase(nombreEstado)) {
             this.estadoActual = fachadaEstados.obtenerEstadoPorNombre(nombreEstado);
@@ -122,7 +150,22 @@ public class ControladorMediator {
 
 
     public void registrarQuizEnEstado(String nombreEstado, QuizDTO quizDTO) {
+        exigirAdministrador();
         fachadaQuizzes.registrarQuizEnEstado(nombreEstado, quizDTO);
+        if (estadoActual != null && estadoActual.getNombreEstado().equalsIgnoreCase(nombreEstado)) {
+            this.estadoActual = fachadaEstados.obtenerEstadoPorNombre(nombreEstado);
+        }
+    }
+
+    /**
+     * Elimina un quiz de una región (solo administrador).
+     *
+     * @param nombreEstado región a la que pertenece el quiz
+     * @param idQuiz       id del quiz (QuizDTO.getIdQuiz())
+     */
+    public void eliminarQuiz(String nombreEstado, String idQuiz) {
+        exigirAdministrador();
+        fachadaQuizzes.eliminarQuiz(nombreEstado, idQuiz);
         if (estadoActual != null && estadoActual.getNombreEstado().equalsIgnoreCase(nombreEstado)) {
             this.estadoActual = fachadaEstados.obtenerEstadoPorNombre(nombreEstado);
         }

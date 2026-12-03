@@ -36,6 +36,11 @@ public class FrmAdmin extends JFrame {
     private JLabel lblContadorPreguntas;
     private final List<Pregunta> preguntasTemporales = new ArrayList<>();
 
+    // Campos Pestaña Eliminar Quizzes
+    private DefaultListModel<String> modeloListaQuizzes;
+    private JList<String> listaQuizzes;
+    private List<QuizDTO> quizzesDeRegion = new ArrayList<>();
+
     // Campos Pestaña Moderar Experiencias
     private DefaultListModel<String> modeloListaExp;
     private JList<String> listaExperiencias;
@@ -45,6 +50,7 @@ public class FrmAdmin extends JFrame {
         configurarVentana();
         inicializarComponentes();
         cargarExperienciasDeRegion();
+        cargarQuizzesDeRegion();
     }
 
     private void configurarVentana() {
@@ -95,7 +101,10 @@ public class FrmAdmin extends JFrame {
         });
         cmbRegiones.setFont(new Font("SansSerif", Font.PLAIN, 14));
         cmbRegiones.setPreferredSize(new Dimension(220, 32));
-        cmbRegiones.addActionListener(e -> cargarExperienciasDeRegion());
+        cmbRegiones.addActionListener(e -> {
+            cargarExperienciasDeRegion();
+            cargarQuizzesDeRegion();
+        });
 
         pnlSelector.add(lblRegion);
         pnlSelector.add(cmbRegiones);
@@ -111,6 +120,7 @@ public class FrmAdmin extends JFrame {
 
         tabsAdmin.addTab("Registrar ONG", crearPanelOng());
         tabsAdmin.addTab("Crear Quiz", crearPanelQuiz());
+        tabsAdmin.addTab("Eliminar Quiz", crearPanelEliminarQuiz());
         tabsAdmin.addTab("Moderar Experiencias", crearPanelExperiencias());
 
         pnlCentro.add(tabsAdmin, BorderLayout.CENTER);
@@ -219,6 +229,35 @@ public class FrmAdmin extends JFrame {
         return pnl;
     }
 
+    /**
+     * Pestaña "Eliminar Quiz": lista los quizzes de la región seleccionada y
+     * permite borrar el que se elija.
+     */
+    private JPanel crearPanelEliminarQuiz() {
+        JPanel pnl = new JPanel(new BorderLayout(10, 10));
+        pnl.setBackground(Color.WHITE);
+        pnl.setBorder(new EmptyBorder(15, 25, 15, 25));
+
+        modeloListaQuizzes = new DefaultListModel<>();
+        listaQuizzes = new JList<>(modeloListaQuizzes);
+        listaQuizzes.setFont(new Font("SansSerif", Font.PLAIN, 14));
+
+        JButton btnEliminarQuiz = new JButton("Eliminar Quiz Seleccionado");
+        btnEliminarQuiz.setBackground(new Color(185, 55, 55));
+        btnEliminarQuiz.setForeground(Color.WHITE);
+        btnEliminarQuiz.setFont(new Font("SansSerif", Font.BOLD, 13));
+        btnEliminarQuiz.addActionListener(e -> accionEliminarQuiz());
+
+        JPanel pnlSur = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        pnlSur.setBackground(Color.WHITE);
+        pnlSur.add(btnEliminarQuiz);
+
+        pnl.add(new JLabel("Quizzes registrados en la región seleccionada:"), BorderLayout.NORTH);
+        pnl.add(new JScrollPane(listaQuizzes), BorderLayout.CENTER);
+        pnl.add(pnlSur, BorderLayout.SOUTH);
+        return pnl;
+    }
+
     private JPanel crearPanelExperiencias() {
         JPanel pnl = new JPanel(new BorderLayout(10, 10));
         pnl.setBackground(Color.WHITE);
@@ -306,10 +345,41 @@ public class FrmAdmin extends JFrame {
 
         mediator.registrarQuizEnEstado(region, quiz);
         JOptionPane.showMessageDialog(this, "Quiz publicado en " + region + ".");
+        cargarQuizzesDeRegion();
 
         preguntasTemporales.clear();
         txtTituloQuiz.setText("");
         lblContadorPreguntas.setText("Preguntas agregadas al quiz: 0");
+    }
+
+    private void cargarQuizzesDeRegion() {
+        if (cmbRegiones == null || modeloListaQuizzes == null) return;
+        String region = (String) cmbRegiones.getSelectedItem();
+        mediator.seleccionarEstado(region);
+        quizzesDeRegion = mediator.obtenerQuizzesPorEstado(region);
+        modeloListaQuizzes.clear();
+        for (QuizDTO quiz : quizzesDeRegion) {
+            modeloListaQuizzes.addElement(quiz.getTituloQuiz() + " (" + quiz.getPreguntas().size() + " preguntas)");
+        }
+    }
+
+    private void accionEliminarQuiz() {
+        int index = listaQuizzes.getSelectedIndex();
+        if (index < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un quiz de la lista para eliminar.");
+            return;
+        }
+        String region = (String) cmbRegiones.getSelectedItem();
+        QuizDTO quiz = quizzesDeRegion.get(index);
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar el quiz \"" + quiz.getTituloQuiz() + "\" de " + region + "?",
+                "Confirmar", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        mediator.eliminarQuiz(region, quiz.getIdQuiz());
+        cargarQuizzesDeRegion();
+        JOptionPane.showMessageDialog(this, "Quiz eliminado.");
     }
 
     private void cargarExperienciasDeRegion() {

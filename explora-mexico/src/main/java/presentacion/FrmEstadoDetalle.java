@@ -6,9 +6,11 @@ package presentacion;
 
 import dto.EstadoDTO;
 import dto.ExperienciaDTO;
+import dto.QuizDTO;
 import java.awt.*;
 import java.awt.font.TextAttribute;
 import java.net.URL;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -91,7 +93,7 @@ public class FrmEstadoDetalle extends JFrame {
             JButton btnSec = crearBotonMenu(sec);
             btnSec.addActionListener(e -> {
                 if ("Quizzes".equals(sec)) {
-                    mediator.mostrarVentana(new FrmQuiz());
+                    abrirQuiz();
                 } else {
                     mostrarSeccion(sec);
                 }
@@ -270,7 +272,7 @@ public class FrmEstadoDetalle extends JFrame {
         if (lista == null || lista.isEmpty()) {
             pnlListaContenido.add(crearBloqueTextoSubrayado(
                     "Experiencias en " + nombreRegion,
-                    "Aún no hay experiencias compartidas por estudiantes en esta región. ¡Sé el primero en agregar una!"
+                    "Aún no hay experiencias registradas en esta región."
             ));
         } else {
             for (Experiencia exp : lista) {
@@ -279,9 +281,12 @@ public class FrmEstadoDetalle extends JFrame {
             }
         }
 
-        JButton btnNuevaExp = crearBotonSecundario("+ Agregar Experiencia");
-        btnNuevaExp.addActionListener(e -> agregarExperienciaDialog());
-        pnlBarraAccionesDerecha.add(btnNuevaExp);
+        // Solo el administrador puede agregar experiencias
+        if (mediator.esAdministrador()) {
+            JButton btnNuevaExp = crearBotonSecundario("+ Agregar Experiencia");
+            btnNuevaExp.addActionListener(e -> agregarExperienciaDialog());
+            pnlBarraAccionesDerecha.add(btnNuevaExp);
+        }
     }
 
     // --- 5. SECCIÓN ORGANIZACIONES (ONGs) ---
@@ -421,8 +426,34 @@ public class FrmEstadoDetalle extends JFrame {
         return m.find() ? m.group(1) : "No disponible";
     }
 
+    /**
+     * Abre el quiz de la región. Si hay varios, deja elegir cuál contestar.
+     */
+    private void abrirQuiz() {
+        String nombreRegion = regionActual != null ? regionActual.getNombreEstado() : "Región Norte";
+        List<QuizDTO> quizzes = mediator.obtenerQuizzesPorEstado(nombreRegion);
+        if (quizzes == null || quizzes.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Esta región todavía no tiene quizzes.", "Aviso", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        QuizDTO elegido = quizzes.get(0);
+        if (quizzes.size() > 1) {
+            String[] titulos = new String[quizzes.size()];
+            for (int i = 0; i < titulos.length; i++) {
+                titulos[i] = quizzes.get(i).getTituloQuiz();
+            }
+            Object seleccion = JOptionPane.showInputDialog(this, "Elige el quiz que quieres contestar:",
+                    "Quizzes de " + nombreRegion, JOptionPane.QUESTION_MESSAGE, null, titulos, titulos[0]);
+            if (seleccion == null) {
+                return;
+            }
+            elegido = quizzes.get(Arrays.asList(titulos).indexOf(seleccion));
+        }
+        mediator.mostrarVentana(new FrmQuiz(elegido));
+    }
+
     private void agregarExperienciaDialog() {
-        if (regionActual == null) return;
+        if (regionActual == null || !mediator.esAdministrador()) return;
         JTextField txtTitulo = new JTextField();
         JTextArea txtDesc = new JTextArea(4, 22);
         txtDesc.setLineWrap(true);

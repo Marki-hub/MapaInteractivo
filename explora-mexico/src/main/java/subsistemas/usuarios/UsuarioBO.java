@@ -18,10 +18,57 @@ class UsuarioBO {
         this.usuarioDAO = new UsuarioDAOImpl();
     }
 
+    /** Rol que tiene permiso de editar información, experiencias, ONGs y quizzes. */
+    private static final String ROL_ADMIN = "ADMIN";
+
+    /** Usuario y contraseña del administrador de prueba (se crea solo si no existe). */
+    private static final String ADMIN_PRUEBA_USUARIO = "admin";
+    private static final String ADMIN_PRUEBA_CONTRASENA = "admin";
+
+    /**
+     * Valida el login de un estudiante. Una cuenta de administrador no entra por
+     * aquí: debe usar {@link #validarLoginAdministrador(String, String)}.
+     */
     UsuarioDTO validarLogin(String nombreUsuario, String contrasena) {
+        UsuarioDTO dto = consultarCredenciales(nombreUsuario, contrasena);
+        if (dto != null && ROL_ADMIN.equalsIgnoreCase(dto.getRolUsuario())) {
+            return null;
+        }
+        return dto;
+    }
+
+    /**
+     * Valida el login del administrador. Devuelve null si las credenciales son
+     * incorrectas o la cuenta no tiene rol ADMIN.
+     */
+    UsuarioDTO validarLoginAdministrador(String nombreUsuario, String contrasena) {
+        UsuarioDTO dto = consultarCredenciales(nombreUsuario, contrasena);
+        if (dto != null && ROL_ADMIN.equalsIgnoreCase(dto.getRolUsuario())) {
+            return dto;
+        }
+        return null;
+    }
+
+    /**
+     * Crea el administrador de prueba (admin / admin) si todavía no existe en la
+     * base de datos. Se llama justo antes de validar un login.
+     */
+    private void asegurarAdministradorDePrueba() {
+        if (usuarioDAO.buscarPorNombre(ADMIN_PRUEBA_USUARIO) == null) {
+            Usuario admin = new Usuario();
+            admin.setNombreUsuario(ADMIN_PRUEBA_USUARIO);
+            admin.setCorreo("admin@explora.mx");
+            admin.setContrasena(ADMIN_PRUEBA_CONTRASENA);
+            admin.setRolUsuario(ROL_ADMIN);
+            usuarioDAO.guardar(admin);
+        }
+    }
+
+    private UsuarioDTO consultarCredenciales(String nombreUsuario, String contrasena) {
         if (nombreUsuario == null || nombreUsuario.isBlank() || contrasena == null || contrasena.isBlank()) {
             return null;
         }
+        asegurarAdministradorDePrueba();
         Usuario entidad = usuarioDAO.buscarPorCredenciales(nombreUsuario, contrasena);
         if (entidad == null) {
             return null;

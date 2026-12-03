@@ -22,6 +22,11 @@ public class FachadaQuizzes implements IFachadaQuizzes {
     }
 
     @Override
+    public void eliminarQuiz(String nombreEstado, String idQuiz) {
+        quizBO.eliminarQuiz(nombreEstado, idQuiz);
+    }
+
+    @Override
     public List<QuizDTO> obtenerQuizzesPorEstado(String nombreEstado) {
         return quizBO.listarPorEstado(nombreEstado);
     }
