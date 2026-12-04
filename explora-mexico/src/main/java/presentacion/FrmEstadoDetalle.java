@@ -9,12 +9,15 @@ import dto.ExperienciaDTO;
 import dto.QuizDTO;
 import java.awt.*;
 import java.awt.font.TextAttribute;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.net.URL;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import model.Experiencia;
@@ -321,13 +324,15 @@ public class FrmEstadoDetalle extends JFrame {
         lblFoto.setBackground(COLOR_TARJETA);
         lblFoto.setBorder(BorderFactory.createLineBorder(new Color(186, 134, 78), 1));
 
-        if (rutaImagen != null && !rutaImagen.isBlank()) {
+            if (rutaImagen != null && !rutaImagen.isBlank()) {
             URL url = getClass().getResource(rutaImagen);
             if (url != null) {
-                ImageIcon icon = new ImageIcon(url);
-                Image img = icon.getImage().getScaledInstance(145, 100, Image.SCALE_SMOOTH);
-                lblFoto.setIcon(new ImageIcon(img));
-                lblFoto.setText("");
+                try {
+                    BufferedImage original = ImageIO.read(url);
+                    lblFoto.setIcon(new ImageIcon(escalarCubrir(original, 145, 100)));
+                    lblFoto.setText("");
+                } catch (IOException ex) {
+                }
             }
         }
 
@@ -470,8 +475,21 @@ public class FrmEstadoDetalle extends JFrame {
             }
         }
     }
+    
+    private BufferedImage escalarCubrir(BufferedImage src, int w, int h) {
+    double escala = Math.max((double) w / src.getWidth(), (double) h / src.getHeight());
+    int nw = (int) Math.ceil(src.getWidth() * escala);
+    int nh = (int) Math.ceil(src.getHeight() * escala);
 
-    // --- CONTENIDO DINÁMICO POR REGIÓN (BASADO EN TU STORYBOARD) ---
+    BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = out.createGraphics();
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+    g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+    g.drawImage(src, (w - nw) / 2, (h - nh) / 2, nw, nh, null);
+    g.dispose();
+    return out;
+}
+    
     private String[] obtenerInfoClimaticaRegion(String region) {
         return switch (region) {
             case "Región Norte" -> new String[]{
@@ -496,21 +514,21 @@ public class FrmEstadoDetalle extends JFrame {
     private List<String[]> obtenerFaunaPorDefecto(String region) {
         return switch (region) {
             case "Región Norte" -> List.of(
-                new String[]{"Borrego Cimarrón", "Habita en zonas rocosas y montañosas del desierto, y es famoso en la Isla Tiburón y la Sierra del Pinacate.", "/imagenes/borrego.png"},
-                new String[]{"Berrendo Sonorense", "Una subespecie en peligro crítico de extinción, muy emblemática del Desierto de Sonora.", "/imagenes/berrendo.png"},
-                new String[]{"Jaguar", "Depredador común en distintas zonas de sierra y matorral del norte de México.", "/imagenes/jaguar.png"}
+                new String[]{"Borrego Cimarrón", "Habita en zonas rocosas y montañosas del desierto, y es famoso en  la Isla Tiburón y la Sierra del Pinacate.", "/imagenes/borregocimarron.jpg"},
+                new String[]{"Berrendo Sonorense", "Una subespecie en peligro crítico de extinción, muy emblemática del Desierto de Sonora.", "/imagenes/berrendo.jpg"},
+                new String[]{"Jaguar", "Depredador común en distintas zonas de sierra y matorral del norte de México.", "/imagenes/jaguar.jpg"}
             );
             case "Región Centro" -> List.of(
-                new String[]{"Ajolote Mexicano", "Anfibio endémico de los canales de Xochimilco con capacidad única de regeneración.", "/imagenes/ajolote.png"},
-                new String[]{"Águila Real", "Ave rapaz emblemática de las zonas montañosas y pastizales del Altiplano Central.", "/imagenes/aguila.png"}
+                new String[]{"Ajolote Mexicano", "Anfibio endémico de los canales de Xochimilco con capacidad única de regeneración.", "/imagenes/ajolotemex.jpg"},
+                new String[]{"Águila Real", "Ave rapaz emblemática de las zonas montañosas y pastizales del Altiplano Central.", "/imagenes/aguilareal.jpg"}
             );
             case "Región Sur" -> List.of(
-                new String[]{"Quetzal Mesoamericano", "Ave de plumaje iridiscente que habita en los bosques mesófilos de montaña de Chiapas y Oaxaca.", "/imagenes/quetzal.png"},
-                new String[]{"Tapir Centroamericano", "Mamífero herbívoro clave para la dispersión de semillas en las selvas húmedas del sur.", "/imagenes/tapir.png"}
+                new String[]{"Quetzal Mesoamericano", "Ave de plumaje iridiscente que habita en los bosques mesófilos de montaña de Chiapas y Oaxaca.", "/imagenes/quetzal.jpg"},
+                new String[]{"Tapir Centroamericano", "Mamífero herbívoro clave para la dispersión de semillas en las selvas húmedas del sur.", "/imagenes/tapircentroamericano.jpg"}
             );
             default -> List.of(
-                new String[]{"Flamenco Rosado", "Habita en los humedales y rías costeras de Celestún y Ría Lagartos en Yucatán.", "/imagenes/flamenco.png"},
-                new String[]{"Tortuga Carey", "Especie marina protegida que anida en las playas de Campeche y Quintana Roo.", "/imagenes/tortuga.png"}
+                new String[]{"Flamenco Rosado", "Habita en los humedales y rías costeras de Celestún y Ría Lagartos en Yucatán.", "/imagenes/flamencorosado.jpg"},
+                new String[]{"Tortuga Carey", "Especie marina protegida que anida en las playas de Campeche y Quintana Roo.", "/imagenes/tortugacarey.jpg"}
             );
         };
     }
@@ -518,21 +536,21 @@ public class FrmEstadoDetalle extends JFrame {
     private List<String[]> obtenerFloraPorDefecto(String region) {
         return switch (region) {
             case "Región Norte" -> List.of(
-                new String[]{"Saguaro", "El cactus columnar más emblemático del Desierto de Sonora; puede superar los 10 metros de altura y vivir más de 150 años.", "/imagenes/saguaro.png"},
-                new String[]{"Agave", "Planta suculenta adaptada a zonas áridas; es la base del bacanora, bebida típica de Sonora.", "/imagenes/agave.png"},
-                new String[]{"Pitahaya", "Cactácea columnar que produce frutos comestibles muy apreciados tradicionalmente.", "/imagenes/pitahaya.png"}
+                new String[]{"Saguaro", "El cactus columnar más emblemático del Desierto de Sonora; puede superar los 10 metros de altura y vivir más de 150 años.", "/imagenes/saguaro.jpg"},
+                new String[]{"Agave", "Planta suculenta adaptada a zonas áridas; es la base del bacanora, bebida típica de Sonora.", "/imagenes/agave.jpg"},
+                new String[]{"Pitahaya", "Cactácea columnar que produce frutos comestibles muy apreciados tradicionalmente.", "/imagenes/pitahaya.jpg"}
             );
             case "Región Centro" -> List.of(
-                new String[]{"Ahuehuete", "Árbol milenario de ribera considerado el árbol nacional de México.", "/imagenes/ahuehuete.png"},
-                new String[]{"Cempasúchil", "Flor nativa de México utilizada tradicionalmente desde la época prehispánica.", "/imagenes/cempasuchil.png"}
+                new String[]{"Ahuehuete", "Árbol milenario de ribera considerado el árbol nacional de México.", "/imagenes/ahuehuete.jpg"},
+                new String[]{"Cempasúchil", "Flor nativa de México utilizada tradicionalmente desde la época prehispánica.", "/imagenes/cempasuchil.jpg"}
             );
             case "Región Sur" -> List.of(
-                new String[]{"Ceiba", "Árbol sagrado de las selvas tropicales del sur de México de gran altura y copa frondosa.", "/imagenes/ceiba.png"},
-                new String[]{"Orquídea Monja Blanca", "Especie epífita característica de los bosques de niebla de Chiapas.", "/imagenes/orquidea.png"}
+                new String[]{"Ceiba", "Árbol sagrado de las selvas tropicales del sur de México de gran altura y copa frondosa.", "/imagenes/ceiba.jpg"},
+                new String[]{"Orquídea Monja Blanca", "Especie epífita característica de los bosques de niebla de Chiapas.", "/imagenes/orquideablanca.jpg"}
             );
             default -> List.of(
-                new String[]{"Mangle Rojo", "Ecosistema costero vital que protege las costas de la península contra huracanes.", "/imagenes/mangle.png"},
-                new String[]{"Palma Chit", "Palma nativa protegida de las selvas bajas y dunas costeras del Caribe mexicano.", "/imagenes/palma.png"}
+                new String[]{"Mangle Rojo", "Ecosistema costero vital que protege las costas de la península contra huracanes.", "/imagenes/manglerojo.jpg"},
+                new String[]{"Palma Chit", "Palma nativa protegida de las selvas bajas y dunas costeras del Caribe mexicano.", "/imagenes/palmachit.jpg"}
             );
         };
     }
